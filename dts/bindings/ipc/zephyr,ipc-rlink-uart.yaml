@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  IPC service instance over a reliable link on a UART. A child node of the UART connected to
+  the peer, which runs the same backend.
+
+compatible: "zephyr,ipc-rlink-uart"
+
+examples:
+  - |
+    &uart1 {
+        ipc0: ipc {
+            compatible = "zephyr,ipc-rlink-uart";
+        };
+    };
+
+include: rlink-uart.yaml

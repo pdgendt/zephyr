@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  IPC service instance over a reliable link on an SPI bus, in the peripheral role. A child node
+  of the SPI controller, in peripheral mode, connected to the peer, which runs the backend in
+  the controller role. The driver needs the asynchronous SPI API. The RDY and IRQ lines are
+  outputs here, set from interrupt context: they must be on a GPIO controller that can be driven
+  from an interrupt, not on an expander behind an I2C or SPI bus.
+
+compatible: "zephyr,ipc-rlink-spi-peripheral"
+
+include: rlink-spi.yaml

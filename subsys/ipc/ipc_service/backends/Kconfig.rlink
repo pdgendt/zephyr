@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+config IPC_SERVICE_BACKEND_RLINK
+	bool "Reliable link backend [EXPERIMENTAL]"
+	default y if DT_HAS_ZEPHYR_IPC_RLINK_UART_ENABLED
+	default y if DT_HAS_ZEPHYR_IPC_RLINK_SPI_ENABLED
+	default y if DT_HAS_ZEPHYR_IPC_RLINK_SPI_PERIPHERAL_ENABLED
+	select RLINK
+	select EXPERIMENTAL
+	imply RLINK_UART if DT_HAS_ZEPHYR_IPC_RLINK_UART_ENABLED
+	imply RLINK_SPI if DT_HAS_ZEPHYR_IPC_RLINK_SPI_ENABLED
+	imply RLINK_SPI if DT_HAS_ZEPHYR_IPC_RLINK_SPI_PERIPHERAL_ENABLED
+	help
+	  IPC service backend over a reliable link: endpoints bound by name
+	  between two processors without shared memory, over a UART or an
+	  SPI bus. The transport of an instance in the devicetree is enabled
+	  with it, when the bus it needs is.
+
+if IPC_SERVICE_BACKEND_RLINK
+
+config IPC_SERVICE_BACKEND_RLINK_INIT_PRIORITY
+	int "Initialization priority"
+	default 85
+	help
+	  Initialization priority of the instances, after the UART, SPI and
+	  GPIO drivers they use. Unlike the backends initialized at
+	  IPC_SERVICE_REG_BACKEND_PRIORITY, an instance is only there for
+	  code that runs after this priority.
+
+config IPC_SERVICE_BACKEND_RLINK_NUM_EP
+	int "Endpoints per instance"
+	range 1 254
+	default 8
+	help
+	  Number of endpoints an instance can register.
+
+config IPC_SERVICE_BACKEND_RLINK_EPT_NAME_MAX
+	int "Longest endpoint name"
+	range 1 64
+	default 32
+	help
+	  Longest endpoint name in bytes, carried in the bind messages. The
+	  peer needs at least the same limit: it drops the bind of a name
+	  longer than its own, and the endpoint never binds.
+
+module = IPC_SERVICE_BACKEND_RLINK
+module-str = IPC reliable link backend
+module-help = Sets log level for the IPC reliable link backend
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # IPC_SERVICE_BACKEND_RLINK
