@@ -15,7 +15,7 @@ Usage
 :c:macro:`RLINK_SPI_DT_DEFINE` defines a link from a devicetree node whose binding includes
 ``rlink-spi.yaml``, in the controller or in the peripheral role: a child node of the SPI controller
 connected to the peer on the controller, and of the SPI controller in peripheral mode on the
-peripheral. The nodes of the IPC service backend are such nodes.
+peripheral. The nodes of the :ref:`IPC service backend <ipc_service_backend_rlink>` are such nodes.
 Both need two GPIO lines, driven by the peripheral:
 
 * ``rdy-gpios`` is active while the peripheral has a transfer armed: the controller waits for it

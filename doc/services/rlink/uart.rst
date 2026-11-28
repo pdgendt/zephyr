@@ -21,7 +21,7 @@ Usage
 
 :c:macro:`RLINK_UART_DT_DEFINE` does the same from a devicetree node, a child of the UART whose
 binding includes ``rlink-uart.yaml``, such as the node of the
-IPC service backend:
+:ref:`IPC service backend <ipc_service_backend_rlink>`:
 
 .. code-block:: devicetree
 

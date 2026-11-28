@@ -20,6 +20,8 @@ bus with a peer that may not be listening. It provides:
 * A :ref:`UART transport <rlink_uart>` and an :ref:`SPI transport <rlink_spi>`, with a small
   interface for further transports.
 
+The :ref:`IPC service <ipc_service_backend_rlink>` runs on top of it.
+
 Overview
 ========
 
@@ -190,7 +192,7 @@ Devicetree
 A link can take its settings from a devicetree node, a child of the bus controller, with the
 ``_DT_DEFINE`` macro of its transport: the ``mtu``, ``retransmit-timeout-ms`` and ``no-crc``
 properties, which the binding of the node gets by including ``rlink-uart.yaml`` or
-``rlink-spi.yaml``. The nodes of the IPC service backend are such
+``rlink-spi.yaml``. The nodes of the :ref:`IPC service backend <ipc_service_backend_rlink>` are such
 nodes.
 
 Limitations
