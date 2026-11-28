@@ -1,0 +1,27 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	uart_a: uart-a {
+		compatible = "zephyr,uart-emul";
+		current-speed = <115200>;
+		tx-fifo-size = <1024>;
+		rx-fifo-size = <1024>;
+		status = "okay";
+	};
+
+	uart_b: uart-b {
+		compatible = "zephyr,uart-emul";
+		current-speed = <115200>;
+		tx-fifo-size = <1024>;
+		rx-fifo-size = <1024>;
+		status = "okay";
+	};
+
+	uart-emul-link {
+		compatible = "zephyr,uart-emul-link";
+		uarts = <&uart_a &uart_b>;
+	};
+};

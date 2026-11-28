@@ -1,0 +1,23 @@
+common:
+  tags:
+    - rlink
+  harness: ztest
+  integration_platforms:
+    - native_sim
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+
+tests:
+  rlink.uart.async:
+    extra_configs:
+      - CONFIG_UART_ASYNC_API=y
+  rlink.uart.interrupt_driven:
+    extra_configs:
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+  rlink.uart.fallback:
+    extra_configs:
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=fallback.overlay
