@@ -82,6 +82,13 @@ Libraries / Subsystems
     :c:member:`i3c_config_controller.tcas_ps` and the ``tcas-ps`` controller
     Devicetree property.
 
+* IPC
+
+  * Added the experimental :ref:`reliable link backend <ipc_service_backend_rlink>`, which runs
+    the IPC service between two processors without shared memory, on top of a
+    :ref:`reliable link <rlink>`. It unbinds the endpoints when the peer reboots or stops
+    answering.
+
 * Libc
 
   * ``zephyr_write_stdout()`` no longer converts LF to CRLF. Backends that
@@ -219,6 +226,13 @@ Libraries / Subsystems
 
   * :ref:`MQTT 5.0 <mqtt_socket_interface>` support in the MQTT client
     (:kconfig:option:`CONFIG_MQTT_VERSION_5_0`) is no longer experimental.
+
+* Reliable link
+
+  * Added the experimental :ref:`reliable link <rlink>`, which carries messages between two
+    processors over a :ref:`UART <rlink_uart>` or an :ref:`SPI bus <rlink_spi>`, in order and
+    without loss. It retransmits lost and corrupted frames, and reports a peer that reboots or
+    stops answering.
 
 * USB Type-C
 
