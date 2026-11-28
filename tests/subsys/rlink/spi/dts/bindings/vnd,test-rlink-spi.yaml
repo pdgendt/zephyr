@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Test reliable link over an SPI bus, in the controller or the peripheral role.
+
+compatible: "vnd,test-rlink-spi"
+
+include: rlink-spi.yaml

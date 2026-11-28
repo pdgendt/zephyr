@@ -1,0 +1,13 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Both sides send their frames without CRCs */
+&link_peripheral {
+	no-crc;
+};
+
+&link_controller {
+	no-crc;
+};

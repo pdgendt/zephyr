@@ -1,0 +1,18 @@
+common:
+  tags:
+    - rlink
+  harness: ztest
+  integration_platforms:
+    - native_sim
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+
+tests:
+  rlink.spi: {}
+  rlink.spi.no_crc:
+    extra_args: DTC_OVERLAY_FILE="app.overlay;no_crc.overlay"
+  rlink.spi.mismatch:
+    extra_args: DTC_OVERLAY_FILE="app.overlay;mismatch.overlay"
+    extra_configs:
+      - CONFIG_TEST_RLINK_SPI_MISMATCH=y
