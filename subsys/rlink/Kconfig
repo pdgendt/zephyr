@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig RLINK
+	bool "Reliable link [EXPERIMENTAL]"
+	select EXPERIMENTAL
+	select CRC
+	help
+	  Messages between two processors over a bus, in order and without
+	  loss: frames with a sequence number, an acknowledgment and receive
+	  credits, and a session that follows the reboots of the peer. A
+	  library: a link is defined with the macro of a transport.
+
+if RLINK
+
+config RLINK_STATS
+	bool "Statistics"
+	help
+	  Count the frames, payloads, retransmissions, errors and session
+	  changes of each link.
+
+module = RLINK
+module-str = reliable link
+source "subsys/debug/zassert/Kconfig.template.assert"
+
+endif # RLINK
