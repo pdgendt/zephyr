@@ -10,6 +10,7 @@ between cores, and between virtualized environments running on the same system.
    :maxdepth: 1
 
    ipc/index.rst
+   rlink/index.rst
    zbus/index.rst
    notify.rst
    virtualization/index.rst
