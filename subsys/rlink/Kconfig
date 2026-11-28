@@ -109,4 +109,30 @@ config RLINK_UART_RX_IDLE_TIMEOUT_US
 
 endif # RLINK_UART
 
+config RLINK_SPI
+	bool "SPI transport"
+	depends on SPI
+	depends on GPIO
+	help
+	  Links over an SPI bus, one frame each way per transaction, between
+	  a controller and a peripheral MCU with a ready and an interrupt
+	  line, defined with RLINK_SPI_DT_DEFINE(). The peripheral role needs
+	  an SPI driver with peripheral mode and the asynchronous API.
+
+if RLINK_SPI
+
+config RLINK_SPI_STACK_SIZE
+	int "Transfer thread stack size"
+	default 1024
+	help
+	  Stack of the thread running the transactions.
+
+config RLINK_SPI_PRIORITY
+	int "Transfer thread priority"
+	default 2
+	help
+	  Priority of the thread running the transactions.
+
+endif # RLINK_SPI
+
 endif # RLINK
