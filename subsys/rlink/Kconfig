@@ -13,14 +13,60 @@ menuconfig RLINK
 
 if RLINK
 
+config RLINK_RX_BUFFERS
+	int "Receive buffers per link"
+	range 2 8
+	default 3
+	help
+	  Frame buffers to receive into. One is always armed for the next
+	  frame, the others hold received frames until their messages are
+	  delivered and released: they are the credits given to the peer.
+	  One less than this is also the number of payloads sent before the
+	  first is acknowledged, as a peer configured alike has no credits
+	  for more.
+
+config RLINK_MAX_RETRANSMITS
+	int "Timeouts before the session ends"
+	range 0 255
+	default 10
+	help
+	  Timeouts in a row without an answer from the peer, while a
+	  payload waits for its acknowledgment or for credits, before the
+	  session ends and the link announces its boot again. 0 keeps
+	  sending.
+
 config RLINK_STATS
 	bool "Statistics"
 	help
 	  Count the frames, payloads, retransmissions, errors and session
 	  changes of each link.
 
+# The callbacks are called from this work queue, shared by all instances:
+# a callback that blocks does not stall the system work queue
+config RLINK_DEDICATED_WORKQUEUE
+	default y
+
+if RLINK_DEDICATED_WORKQUEUE
+
+config RLINK_DEDICATED_WORKQUEUE_STACK_SIZE
+	default 2048
+
+config RLINK_DEDICATED_WORKQUEUE_PRIORITY
+	default 2
+
+endif # RLINK_DEDICATED_WORKQUEUE
+
+module = RLINK
+module-str = reliable link
+source "kernel/Kconfig.template.workqueue"
+
 module = RLINK
 module-str = reliable link
 source "subsys/debug/zassert/Kconfig.template.assert"
+
+module = RLINK
+module-str = reliable link
+module-help = Sets log level for the reliable link
+source "subsys/logging/Kconfig.template.log_config"
 
 endif # RLINK
