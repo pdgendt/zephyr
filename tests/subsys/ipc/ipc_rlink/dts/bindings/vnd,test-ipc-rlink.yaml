@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  IPC service instance over a reliable link of the test, on a transport that hands its frames
+  to a peer
+
+compatible: "vnd,test-ipc-rlink"
+
+include: base.yaml

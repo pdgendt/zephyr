@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	ipc_a: ipc-a {
+		compatible = "vnd,test-ipc-rlink";
+	};
+
+	ipc_b: ipc-b {
+		compatible = "vnd,test-ipc-rlink";
+	};
+
+	ipc_tiny: ipc-tiny {
+		compatible = "vnd,test-ipc-rlink";
+	};
+};

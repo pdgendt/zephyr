@@ -1,0 +1,16 @@
+common:
+  tags:
+    - ipc
+    - rlink
+  harness: ztest
+  integration_platforms:
+    - native_sim
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+
+tests:
+  ipc.ipc_rlink.backend: {}
+  ipc.ipc_rlink.backend.sysworkq:
+    extra_configs:
+      - CONFIG_RLINK_DEDICATED_WORKQUEUE=n
