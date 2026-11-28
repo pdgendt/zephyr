@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+# Common properties of a reliable link over a UART, for RLINK_UART_DT_DEFINE()
+
+include: [uart-device.yaml, rlink.yaml]
+
+properties:
+  mtu:
+    type: int
+    default: 256
+    min: 24
+    max: 65532
+    description: |
+      Frame size in bytes, a multiple of 4, the same on both sides: the header carries it, and a
+      peer with another size is reported and never connects. A frame holds a 12 byte header, a
+      4 byte payload header and the messages, each with a 4 byte header.

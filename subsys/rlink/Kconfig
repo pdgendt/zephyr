@@ -76,4 +76,37 @@ module-str = reliable link
 module-help = Sets log level for the reliable link
 source "subsys/logging/Kconfig.template.log_config"
 
+config RLINK_UART
+	bool "UART transport"
+	depends on SERIAL
+	depends on UART_ASYNC_API || UART_INTERRUPT_DRIVEN
+	select COBS
+	help
+	  Links over a UART, COBS-framed, defined with RLINK_UART_DEFINE().
+	  Uses the asynchronous UART API when it is enabled and the UART can
+	  receive with it, the interrupt-driven API otherwise.
+
+if RLINK_UART
+
+config RLINK_UART_RX_CHUNK_SIZE
+	int "Asynchronous receive buffer size"
+	range 8 4096
+	default 64
+	help
+	  Size in bytes of each of the two buffers the asynchronous UART API
+	  receives into, per link. A buffer is handed over when it is
+	  full or after the idle timeout, and the frame checks run before
+	  the next one is: larger buffers leave them more time at a high
+	  baud rate.
+
+config RLINK_UART_RX_IDLE_TIMEOUT_US
+	int "Asynchronous receive idle timeout"
+	range 1 1000000
+	default 1000
+	help
+	  Time in microseconds without a byte after which the asynchronous
+	  UART API hands over what it received.
+
+endif # RLINK_UART
+
 endif # RLINK

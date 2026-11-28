@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Basalte bv
+# SPDX-License-Identifier: Apache-2.0
+
+# Common properties of a reliable link
+
+include: base.yaml
+
+properties:
+  retransmit-timeout-ms:
+    type: int
+    default: 100
+    min: 1
+    max: 60000
+    description: |
+      Time without acknowledgment after which a payload is sent again, in milliseconds. Also the
+      interval of the boot announcements while the peer does not answer, and of the polls for
+      credits. Longer than the time a frame takes on the wire, both ways.
+
+  no-crc:
+    type: boolean
+    description: |
+      Send the frames without CRCs and check none on the frames received, for a bus that
+      delivers them intact, such as one that detects errors itself. The same on both sides: a
+      peer set up the other way is reported and never connects. Lost frames are still sent
+      again, corrupted ones are no longer detected.
