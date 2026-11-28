@@ -14,3 +14,7 @@ tests:
   rlink.api.sysworkq:
     extra_configs:
       - CONFIG_RLINK_DEDICATED_WORKQUEUE=n
+  rlink.api.shell:
+    extra_configs:
+      - CONFIG_SHELL=y
+      - CONFIG_RLINK_SHELL=y

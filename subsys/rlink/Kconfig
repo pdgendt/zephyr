@@ -60,6 +60,13 @@ module = RLINK
 module-str = reliable link
 source "kernel/Kconfig.template.workqueue"
 
+config RLINK_SHELL
+	bool "Shell commands"
+	depends on SHELL
+	select RLINK_STATS
+	help
+	  The rlink command shows and clears the counters of the open links.
+
 module = RLINK
 module-str = reliable link
 source "subsys/debug/zassert/Kconfig.template.assert"
