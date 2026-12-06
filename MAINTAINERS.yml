@@ -4259,6 +4259,7 @@ Memory Management:
   files:
     - subsys/mem_mgmt/
     - lib/mem_blocks/
+    - lib/objpool/
     - tests/subsys/mem_mgmt/
     - include/zephyr/mem_mgmt/mem_attr_heap.h
     - tests/lib/mem_alloc/

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+menu "Object pools"
+
+config SYS_OBJPOOL
+	bool "Object pools"
+	help
+	  Enable object pools, which hand out objects of one type from a
+	  bounded set. The objects of a pool are stored either in a static
+	  array or on the system heap.
+
+config SYS_OBJPOOL_PREFER_HEAP
+	bool "Allocate from the system heap by default"
+	depends on SYS_OBJPOOL
+	depends on KERNEL_MEM_POOL
+	help
+	  Default the object pools that let the user choose where their
+	  objects are stored to the system heap instead of a static array.
+	  The choice of an individual pool can still be changed.
+
+	  The system heap has to be large enough for the objects in use, see
+	  CONFIG_HEAP_MEM_POOL_SIZE.
+
+endmenu

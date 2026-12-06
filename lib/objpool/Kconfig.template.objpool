@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Number of objects and backing of one object pool. Source once per pool:
+#
+#   module = FOO_SESSIONS
+#   module-str = foo sessions
+#   module-count = 4
+#   source "lib/objpool/Kconfig.template.objpool"
+#
+# and define the pool with SYS_OBJPOOL_DEFINE_KCONFIG(name, type, FOO_SESSIONS).
+# module-count is the default number of objects. See the object pool
+# documentation for the range, the heap size and kernel objects.
+
+config $(module)_OBJPOOL_COUNT
+	int "Maximum number of $(module-str)"
+	default $(module-count)
+	range 1 65535
+
+choice "$(module)_OBJPOOL_BACKING"
+	prompt "Storage of $(module-str)"
+	default $(module)_OBJPOOL_HEAP if SYS_OBJPOOL_PREFER_HEAP
+	default $(module)_OBJPOOL_STATIC
+
+config $(module)_OBJPOOL_STATIC
+	bool "Static array"
+	help
+	  Reserve memory for the maximum number of $(module-str) at build
+	  time.
+
+config $(module)_OBJPOOL_HEAP
+	bool "System heap"
+	depends on KERNEL_MEM_POOL
+	help
+	  Allocate $(module-str) from the system heap when they are needed.
+	  The system heap has to be large enough for the ones in use, see
+	  CONFIG_HEAP_MEM_POOL_SIZE.
+
+endchoice

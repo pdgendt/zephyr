@@ -19,6 +19,8 @@ source "lib/midi2/Kconfig"
 
 source "lib/net_buf/Kconfig"
 
+source "lib/objpool/Kconfig"
+
 source "lib/os/Kconfig"
 
 source "lib/smf/Kconfig"
