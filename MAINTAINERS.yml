@@ -4268,12 +4268,14 @@ Memory Management:
     - include/zephyr/mem_mgmt/mem_attr.h
     - include/zephyr/dt-bindings/memory-attr/
     - tests/lib/mem_blocks_stats/
+    - tests/lib/objpool/
     - tests/drivers/mm/
   tests:
     - mem_mgmt
     - drivers.mm
     - libraries.libc
     - libraries.mem_blocks
+    - libraries.objpool
 
 Microchip MEC Platforms:
   status: maintained
