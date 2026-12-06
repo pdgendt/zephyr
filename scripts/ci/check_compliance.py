@@ -1206,11 +1206,11 @@ class KconfigCheck(ComplianceTest):
 
         return kconfigs
 
-    def get_logging_syms(self, kconf):
+    def get_template_syms(self, kconf):
         # Returns a set() with the names of the Kconfig symbols generated with
-        # logging template in samples/tests folders. The Kconfig symbols doesn't
-        # include `CONFIG_` and for each module declared there is one symbol
-        # per suffix created.
+        # the logging and object pool templates in samples/tests folders. The
+        # Kconfig symbols doesn't include `CONFIG_` and for each module declared
+        # there is one symbol per suffix created.
 
         suffixes = [
             "_LOG_LEVEL",
@@ -1221,6 +1221,9 @@ class KconfigCheck(ComplianceTest):
             "_LOG_LEVEL_OFF",
             "_LOG_LEVEL_INHERIT",
             "_LOG_LEVEL_DEFAULT",
+            "_OBJPOOL_COUNT",
+            "_OBJPOOL_HEAP",
+            "_OBJPOOL_STATIC",
         ]
 
         # Warning: Needs to work with both --perl-regexp and the 're' module.
@@ -1681,7 +1684,7 @@ Found board defining a new Kconfig symbol in a Kconfig.defconfig file: CONFIG_{n
         # and tests
         return set(
             [sym.name for sym in kconf_syms] + re.findall(regex, grep_stdout, re.MULTILINE)
-        ).union(self.get_logging_syms(kconf))
+        ).union(self.get_template_syms(kconf))
 
     def check_hardening_data(self, kconf):
         """
