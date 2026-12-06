@@ -10,6 +10,7 @@ config WEBSOCKET_CLIENT
 	select BASE64
 	select PSA_CRYPTO
 	select PSA_WANT_ALG_SHA_1
+	select SYS_OBJPOOL
 	select EXPERIMENTAL
 	help
 	  Enable Websocket client library.

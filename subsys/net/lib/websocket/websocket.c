@@ -29,6 +29,7 @@ LOG_MODULE_REGISTER(net_websocket, CONFIG_NET_WEBSOCKET_LOG_LEVEL);
 
 #include <zephyr/random/random.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/objpool.h>
 #include <zephyr/sys/base64.h>
 
 #include <psa/crypto.h>
@@ -44,7 +45,8 @@ LOG_MODULE_REGISTER(net_websocket, CONFIG_NET_WEBSOCKET_LOG_LEVEL);
 #define HEXDUMP_SENT_PACKETS 0
 #define HEXDUMP_RECV_PACKETS 0
 
-static struct websocket_context contexts[CONFIG_WEBSOCKET_MAX_CONTEXTS];
+/* Socket objects have to be known to the kernel, which rules out the heap */
+SYS_OBJPOOL_DEFINE_STATIC(contexts, struct websocket_context, CONFIG_WEBSOCKET_MAX_CONTEXTS);
 
 static struct k_sem contexts_lock;
 
@@ -98,69 +100,31 @@ static const char *opcode2str(enum websocket_opcode opcode)
 	return NULL;
 }
 
-static int websocket_context_ref(struct websocket_context *ctx)
-{
-	int old_rc = atomic_inc(&ctx->refcount);
-
-	return old_rc + 1;
-}
-
-static int websocket_context_unref(struct websocket_context *ctx)
-{
-	int old_rc = atomic_dec(&ctx->refcount);
-
-	if (old_rc != 1) {
-		return old_rc - 1;
-	}
-
-	return 0;
-}
-
-static inline bool websocket_context_is_used(struct websocket_context *ctx)
-{
-	return !!atomic_get(&ctx->refcount);
-}
-
 static struct websocket_context *websocket_get(void)
 {
-	struct websocket_context *ctx = NULL;
-	int i;
+	struct websocket_context *ctx;
 
 	k_sem_take(&contexts_lock, K_FOREVER);
-
-	for (i = 0; i < ARRAY_SIZE(contexts); i++) {
-		if (websocket_context_is_used(&contexts[i])) {
-			continue;
-		}
-
-		websocket_context_ref(&contexts[i]);
-		ctx = &contexts[i];
-		break;
-	}
-
+	ctx = sys_objpool_alloc(&contexts);
 	k_sem_give(&contexts_lock);
+
+	if (ctx != NULL) {
+		k_mutex_init(&ctx->lock);
+	}
 
 	return ctx;
 }
 
 static struct websocket_context *websocket_find(int real_sock)
 {
-	struct websocket_context *ctx = NULL;
-	int i;
+	struct websocket_context *ctx;
 
 	k_sem_take(&contexts_lock, K_FOREVER);
 
-	for (i = 0; i < ARRAY_SIZE(contexts); i++) {
-		if (!websocket_context_is_used(&contexts[i])) {
-			continue;
+	SYS_OBJPOOL_FOR_EACH(&contexts, ctx) {
+		if (ctx->real_sock == real_sock) {
+			break;
 		}
-
-		if (contexts[i].real_sock != real_sock) {
-			continue;
-		}
-
-		ctx = &contexts[i];
-		break;
 	}
 
 	k_sem_give(&contexts_lock);
@@ -468,7 +432,7 @@ out:
 		(void)zsock_close(fd);
 	}
 
-	websocket_context_unref(ctx);
+	sys_objpool_free(&contexts, ctx);
 	return ret;
 }
 
@@ -500,7 +464,7 @@ static int websocket_internal_disconnect(struct websocket_context *ctx)
 
 	(void)sock_obj_core_dealloc(ctx->sock);
 
-	websocket_context_unref(ctx);
+	sys_objpool_free(&contexts, ctx);
 
 	return ret;
 }
@@ -839,7 +803,7 @@ int websocket_send_msg(int ws_sock, const uint8_t *payload, size_t payload_len,
 	 * its own, hence skip the check.
 	 */
 
-	if (!PART_OF_ARRAY(contexts, ctx)) {
+	if (!sys_objpool_is_allocated(&contexts, ctx)) {
 		return -ENOENT;
 	}
 #endif /* !defined(CONFIG_NET_TEST) */
@@ -1134,7 +1098,7 @@ int websocket_recv_msg(int ws_sock, uint8_t *buf, size_t buf_len,
 		return -EBADF;
 	}
 
-	if (!PART_OF_ARRAY(contexts, ctx)) {
+	if (!sys_objpool_is_allocated(&contexts, ctx)) {
 		return -ENOENT;
 	}
 #endif /* CONFIG_NET_TEST */
@@ -1398,29 +1362,21 @@ int websocket_register(int sock, uint8_t *recv_buf, size_t recv_buf_len)
 	return fd;
 
 out:
-	websocket_context_unref(ctx);
+	sys_objpool_free(&contexts, ctx);
 
 	return ret;
 }
 
 static struct websocket_context *websocket_search(int sock)
 {
-	struct websocket_context *ctx = NULL;
-	int i;
+	struct websocket_context *ctx;
 
 	k_sem_take(&contexts_lock, K_FOREVER);
 
-	for (i = 0; i < ARRAY_SIZE(contexts); i++) {
-		if (!websocket_context_is_used(&contexts[i])) {
-			continue;
+	SYS_OBJPOOL_FOR_EACH(&contexts, ctx) {
+		if (ctx->sock == sock) {
+			break;
 		}
-
-		if (contexts[i].sock != sock) {
-			continue;
-		}
-
-		ctx = &contexts[i];
-		break;
 	}
 
 	k_sem_give(&contexts_lock);
@@ -1431,6 +1387,7 @@ static struct websocket_context *websocket_search(int sock)
 int websocket_unregister(int sock)
 {
 	struct websocket_context *ctx;
+	int real_sock;
 
 	if (sock < 0) {
 		return -EINVAL;
@@ -1442,15 +1399,14 @@ int websocket_unregister(int sock)
 		return -ENOENT;
 	}
 
-	if (ctx->real_sock < 0) {
+	real_sock = ctx->real_sock;
+	if (real_sock < 0) {
 		return -EALREADY;
 	}
 
+	/* Closing the websocket frees the context */
 	(void)zsock_close(sock);
-	(void)zsock_close(ctx->real_sock);
-
-	ctx->real_sock = -1;
-	ctx->sock = -1;
+	(void)zsock_close(real_sock);
 
 	return 0;
 }
@@ -1473,20 +1429,16 @@ static const struct socket_op_vtable websocket_fd_op_vtable = {
 
 void websocket_context_foreach(websocket_context_cb_t cb, void *user_data)
 {
-	int i;
+	struct websocket_context *ctx;
 
 	k_sem_take(&contexts_lock, K_FOREVER);
 
-	for (i = 0; i < ARRAY_SIZE(contexts); i++) {
-		if (!websocket_context_is_used(&contexts[i])) {
-			continue;
-		}
+	SYS_OBJPOOL_FOR_EACH(&contexts, ctx) {
+		k_mutex_lock(&ctx->lock, K_FOREVER);
 
-		k_mutex_lock(&contexts[i].lock, K_FOREVER);
+		cb(ctx, user_data);
 
-		cb(&contexts[i], user_data);
-
-		k_mutex_unlock(&contexts[i].lock);
+		k_mutex_unlock(&ctx->lock);
 	}
 
 	k_sem_give(&contexts_lock);

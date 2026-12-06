@@ -62,10 +62,6 @@ __net_socket struct websocket_context {
 		uint8_t *sec_accept_key;
 	};
 
-	/** Reference count.
-	 */
-	atomic_t refcount;
-
 	/** Internal lock for protecting this context from multiple access.
 	 */
 	struct k_mutex lock;
